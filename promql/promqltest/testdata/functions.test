@@ -1634,7 +1634,7 @@ eval instant at 1m count_over_time({__name__=~"data(_histogram|_sparse|_empty)?"
 
 clear
 
-# Test for abs, ceil(), floor(), round().
+# Test for abs, ceil(), ceil_sig(), floor(), round().
 
 load 5m
 	data{type="positive"} 2.5
@@ -1660,6 +1660,54 @@ eval instant at 0m abs(data)
 	{type="nan"} NaN
 
 eval instant at 0m ceil(data)
+	{type="positive"} 3
+	{type="whole"} 2
+	{type="negative"} -2
+	{type="nwhole"} -2
+	{type="zero"} 0
+	{type="nzero"} 0
+	{type="inf"} +Inf
+	{type="ninf"} -Inf
+	{type="nan"} NaN
+
+# Round up to nearest multiple of 1 (behaves like plain ceil)
+eval instant at 0m ceil_sig(data, 1)
+	{type="positive"} 3
+	{type="whole"} 2
+	{type="negative"} -2
+	{type="nwhole"} -2
+	{type="zero"} 0
+	{type="nzero"} 0
+	{type="inf"} +Inf
+	{type="ninf"} -Inf
+	{type="nan"} NaN
+
+# Round up to nearest multiple of 2
+eval instant at 0m ceil_sig(data, 2)
+	{type="positive"} 4
+	{type="whole"} 2
+	{type="negative"} -2
+	{type="nwhole"} -2
+	{type="zero"} 0
+	{type="nzero"} 0
+	{type="inf"} +Inf
+	{type="ninf"} -Inf
+	{type="nan"} NaN
+
+# Round up to nearest multiple of 0.5
+eval instant at 0m ceil_sig(data, 0.5)
+	{type="positive"} 2.5
+	{type="whole"} 2
+	{type="negative"} -2
+	{type="nwhole"} -1.5
+	{type="zero"} 0
+	{type="nzero"} 0
+	{type="inf"} +Inf
+	{type="ninf"} -Inf
+	{type="nan"} NaN
+
+# Fallback when sig=0 (should behave like plain ceil)
+eval instant at 0m ceil_sig(data, 0)
 	{type="positive"} 3
 	{type="whole"} 2
 	{type="negative"} -2

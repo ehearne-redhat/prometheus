@@ -83,6 +83,12 @@ var Functions = map[string]*Function{
 		ArgTypes:   []ValueType{ValueTypeVector},
 		ReturnType: ValueTypeVector,
 	},
+	"ceil_sig": {
+		Name:         "ceil_sig",
+		ArgTypes:     []ValueType{ValueTypeVector},
+		ReturnType:   ValueTypeVector,
+		Experimental: true,
+	},
 	"changes": {
 		Name:       "changes",
 		ArgTypes:   []ValueType{ValueTypeMatrix},

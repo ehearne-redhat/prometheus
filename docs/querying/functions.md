@@ -73,6 +73,23 @@ their original value. Histogram samples in the input vector are ignored silently
 * `ceil(1.49) = 2.0`
 * `ceil(1.78) = 2.0`
 
+## `ceil_sig()`
+
+`ceil_sig(v instant-vector, sig scalar)` returns a vector containing all float samples 
+in the input vector **rounded up to the nearest multiple of `sig` that is greater than** 
+**or equal to their original value**.
+
+The function rounds upward to the nearest multiple of sig.Positive and negative values 
+are handled according to the ceiling rule. If your input vector contains histogram samples, 
+the function does not modify them, only float samples are affected.
+
+* `ceil_sig(1.3, 0) = 2.0` (fallback to ceil)
+* `ceil_sig(1.3, 0.5) = 1.5`
+* `ceil_sig(2.3, 2) = 4.0`
+* `ceil_sig(-1.3, 0.5) = -1.0`
+* `ceil_sig(+Inf, 2) = +Inf`
+* `ceil_sig(NaN, 1) = NaN`
+
 ## `changes()`
 
 For each input time series, `changes(v range-vector)` returns the number of

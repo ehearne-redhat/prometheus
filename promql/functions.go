@@ -20,6 +20,7 @@ import (
 	"math"
 	"slices"
 	"sort"
+	"strconv"
 	"strings"
 	"time"
 
@@ -1112,6 +1113,40 @@ func funcCeil(vectorVals []Vector, _ Matrix, _ parser.Expressions, enh *EvalNode
 	return simpleFloatFunc(vectorVals, enh, math.Ceil), nil
 }
 
+// == ceilSig(Vector parser.ValueTypeVector) (Vector, Annotations) ===
+func funcCeilSig(vectorVals []Vector, _ Matrix, args parser.Expressions, enh *EvalNodeHelper) (Vector, annotations.Annotations) {
+	vec := vectorVals[0]
+
+	sigVal := args[1].String()
+	sig, _ := strconv.ParseFloat(sigVal, 64)
+
+	for _, el := range vec {
+		if !enh.enableDelayedNameRemoval {
+			el.Metric = el.Metric.DropReserved(schema.IsMetadataLabel)
+		}
+
+		val := el.F
+		if !math.IsNaN(val) {
+			if sig == 0 {
+				// Fallback: just ceil to integer
+				val = math.Ceil(val)
+			} else {
+				quot := val / float64(sig)
+				val = math.Ceil(quot) * float64(sig)
+			}
+		}
+
+		enh.Out = append(enh.Out, Sample{
+			Metric:   el.Metric,
+			F:        val,
+			T:        el.T,
+			DropName: true,
+		})
+	}
+
+	return enh.Out, nil
+}
+
 // === floor(Vector parser.ValueTypeVector) (Vector, Annotations) ===
 func funcFloor(vectorVals []Vector, _ Matrix, _ parser.Expressions, enh *EvalNodeHelper) (Vector, annotations.Annotations) {
 	return simpleFloatFunc(vectorVals, enh, math.Floor), nil
@@ -1832,6 +1867,7 @@ var FunctionCalls = map[string]FunctionCall{
 	"atanh":                        funcAtanh,
 	"avg_over_time":                funcAvgOverTime,
 	"ceil":                         funcCeil,
+	"ceil_sig":                     funcCeilSig,
 	"changes":                      funcChanges,
 	"clamp":                        funcClamp,
 	"clamp_max":                    funcClampMax,
